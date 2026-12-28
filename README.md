@@ -1,15 +1,62 @@
-# Customer Churn Prediction & Analysis
+# ChurnPulse — Customer Churn Prediction & Analytics
 
-An end-to-end **Customer Churn Prediction** project combining **Python, Machine Learning, SQL/PostgreSQL, Power BI, and Flask** to analyze churn patterns, identify key retention drivers, and predict customer churn probability in real time.
+An end-to-end **Customer Churn Prediction** system combining **Python, Machine Learning, SQL/PostgreSQL, Power BI, and Flask** to analyze churn patterns, visualize executive KPIs, and predict customer churn probability in real time.
+
+*(Configured Render service name in `render.yaml`: `churnpulse-ml` — deploy via Render Blueprint)*
 
 ---
 
-## Key Improvements
+## Power BI Dashboard
 
-- **Zero Data Leakage**: Uses a strict **64% Train / 16% Validation / 20% Test** stratified split. Encoders, scalers, and models are fitted on **Train only**; decision threshold is tuned on **Validation only**.
-- **Higher Churn Recall**: Original baseline Logistic Regression (at `0.50` threshold) only caught **58%** of churning customers. Comparing 5 models and validating the threshold improved **Churn Recall to 75.66%** (+17.66 pts!) and **Churn F1-Score to 68.57%**.
-- **Runs Anywhere**: Notebook loads `data/customer_churn_dataset.csv` directly without requiring a local PostgreSQL setup.
-- **Upgraded Flask App & Deployment**: Dark modern HTML/CSS UI, quick demo customer profiles, risk level pill (`Low` / `Medium` / `High`), probability bar, `/health` endpoint, lean `requirements.txt` with `gunicorn`, and `render.yaml`.
+The executive Power BI dashboard (`dashboard/Customer_Churn_Dashboard.pbix`) tracks overall churn and retention KPIs, contract type, auto payment, tech support, tenure, customer satisfaction, churn reasons, and retained vs. churned profiles.
+
+![Customer Churn Power BI Dashboard](dashboard/Customer_Churn_Dashboard.png)
+
+---
+
+## Application Screenshots
+
+### Main Prediction Interface (Redesigned `ChurnPulse` UI)
+![ChurnPulse Home Page](screenshots/home-page.png)
+
+### Real Prediction Output — High-Risk Customer (Churn)
+![ChurnPulse Churn Prediction Output](screenshots/prediction-churn.png)
+
+### Real Prediction Output — Loyal Customer (Stay)
+![ChurnPulse Stay Prediction Output](screenshots/prediction-stay.png)
+
+---
+
+## Project Workflow
+
+```text
+                 Customer Dataset (35,000 rows)
+                        ↓
+          SQL / PostgreSQL & Direct CSV Loading
+                        ↓
+             Data Quality Checks & EDA
+                        ↓
+      ┌────────────────────────────────────┐
+      ↓                                    ↓
+Power BI Dashboard        Feature Selection (20 inputs -> 26 encoded)
+      ↓                                    ↓
+Business Insights          Train (64%) / Val (16%) / Test (20%) Split
+                                           ↓
+                         5-Model Comparison & Val Threshold Tuning
+                                           ↓
+                                 Saved Model Artifacts
+                                           ↓
+                                 ChurnPulse Flask App
+```
+
+---
+
+## Key Business Insights
+
+- **Month-to-Month** customers churn far more frequently (**41.13%**) than One Year (**13.31%**) and Two Year (**11.16%**) contracts.
+- Customers without **Auto Payment** (**36.15%**) churn at more than double the rate of Auto Payment users (**17.82%**).
+- Customers without **Tech Support** (**36.37%**) churn significantly more than supported customers (**14.89%**).
+- **Online Security**, **discounts**, higher **tenure**, and higher **satisfaction** are all associated with stronger retention.
 
 ---
 
@@ -32,7 +79,7 @@ Dataset: **35,000 records · 36 original columns · 20 selected input features (
 
 | Model | Val Threshold | Val Accuracy | Val Precision (Churn) | Val Recall (Churn) | Val F1 (Churn) | Val ROC-AUC |
 |---|---:|---:|---:|---:|---:|---:|
-| **Gradient Boosting** ⭐ | 0.321 | 80.59% | 63.17% | 75.25% | **68.68%** | **0.8756** |
+| **Gradient Boosting** | 0.321 | 80.59% | 63.17% | 75.25% | **68.68%** | **0.8756** |
 | Logistic Regression (Balanced) | 0.541 | 80.09% | 62.04% | 76.26% | 68.42% | 0.8730 |
 | Logistic Regression (Baseline) | 0.320 | 80.14% | 62.19% | 76.01% | 68.41% | 0.8733 |
 | Random Forest | 0.361 | 81.21% | 65.81% | 69.89% | 67.79% | 0.8684 |
@@ -49,12 +96,17 @@ Dataset: **35,000 records · 36 original columns · 20 selected input features (
 ```text
 customer-churn-prediction-analysis/
 ├── app/
-│   ├── app.py                              # Flask web app & JSON API
-│   ├── static/style.css                    # Modern responsive styling
+│   ├── app.py                              # ChurnPulse Flask web app & JSON API
+│   ├── static/style.css                    # Modern enterprise CSS
 │   └── templates/index.html                # Prediction form & results UI
 ├── dashboard/
-│   ├── Customer_Churn_Dashboard.pbix       # Power BI dashboard
-│   └── Customer_Churn_Dashboard.png
+│   ├── Customer_Churn_Dashboard.pbix       # Power BI dashboard source
+│   └── Customer_Churn_Dashboard.png        # Restored dashboard screenshot
+├── screenshots/
+│   ├── home-page.png                       # Redesigned home screenshot
+│   ├── prediction-churn.png                # Real churn prediction output
+│   └── prediction-stay.png                 # Real stay prediction output
+├── images/                                 # Original archived app screenshots
 ├── data/customer_churn_dataset.csv         # 35,000 customer records
 ├── documentation/data_dictionary.csv
 ├── model/
@@ -66,7 +118,7 @@ customer-churn-prediction-analysis/
 ├── notebooks/Customer_Churn_Prediction.ipynb
 ├── sql/customer_churn_database_setup.sql
 ├── requirements.txt
-├── render.yaml                             # Render deployment blueprint
+├── render.yaml                             # Render blueprint (churnpulse-ml)
 └── README.md
 ```
 
