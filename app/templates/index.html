@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Customer Churn Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -51,11 +54,8 @@
             <span class="risk-tag tag-{{ result.risk_level }}">{{ result.risk_level }} Risk</span>
           </div>
 
-          <div class="seg-track" aria-hidden="true">
-            <div class="seg seg-safe"></div>
-            <div class="seg seg-watch"></div>
-            <div class="seg seg-danger"></div>
-            <div class="seg-pin" style="left: {{ result.probability }}%;"></div>
+          <div class="meter-bar" aria-hidden="true">
+            <div class="meter-fill" style="width: {{ result.probability }}%;"></div>
           </div>
 
           <p class="banner-summary">
