@@ -7,10 +7,10 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header class="header">
-    <div class="header-inner">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <div class="logo" aria-hidden="true">
+        <div class="brand-icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
             <circle cx="9" cy="7" r="4"/>
@@ -18,205 +18,206 @@
           </svg>
         </div>
         <div>
-          <div class="brand-name">Customer Churn Prediction</div>
-          <div class="brand-sub">Real-Time Customer Retention Risk Check</div>
+          <h1 class="brand-title">Customer Churn Prediction</h1>
+          <p class="brand-sub">Understand customer retention risk in seconds</p>
         </div>
       </div>
-      <div class="status-pill"><span class="status-dot"></span>Instant Check · Retention</div>
+
+      <div class="sample-group">
+        <span class="sample-hint">Quick Examples:</span>
+        <button type="button" class="pill-btn risk-btn" onclick="fillDemo('risk')">At-Risk Customer</button>
+        <button type="button" class="pill-btn loyal-btn" onclick="fillDemo('loyal')">Loyal Customer</button>
+      </div>
     </div>
   </header>
 
   <main>
-    <div class="workspace">
-      <section class="panel">
-        <div class="panel-top">
-          <div>
-            <h1>Check a Customer</h1>
-            <p>Enter the customer's details below to see if they are likely to stay or leave.</p>
-          </div>
-          <div class="samples">
-            <button type="button" class="btn-chip" onclick="fillDemo('risk')">Try At-Risk Example</button>
-            <button type="button" class="btn-chip" onclick="fillDemo('loyal')">Try Loyal Example</button>
-          </div>
-        </div>
-
-        <form id="churn-form" action="/predict" method="POST">
-          <div class="section">
-            <div class="sec-label">01 · Plan &amp; Account</div>
-            <div class="grid-3">
-              <div class="field">
-                <label for="customer_segment">Customer Tier</label>
-                <select id="customer_segment" name="customer_segment" required>
-                  <option value="">Choose tier</option>
-                  {% for opt in ['Basic', 'Standard', 'Premium', 'Enterprise'] %}
-                    <option value="{{ opt }}" {% if form.get('customer_segment') == opt %}selected{% endif %}>{{ opt }}</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div class="field">
-                <label for="contract_type">Plan Duration</label>
-                <select id="contract_type" name="contract_type" required>
-                  <option value="">Choose plan</option>
-                  {% for opt in ['Month-to-Month', 'One Year', 'Two Year'] %}
-                    <option value="{{ opt }}" {% if form.get('contract_type') == opt %}selected{% endif %}>{{ opt }}</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div class="field">
-                <label for="tenure_months">Months Active</label>
-                <input type="number" id="tenure_months" name="tenure_months" min="0" max="120" required placeholder="e.g. 12" value="{{ form.get('tenure_months', '') }}">
-              </div>
-              <div class="field">
-                <label for="monthly_charges">Monthly Bill ($)</label>
-                <input type="number" id="monthly_charges" name="monthly_charges" min="0" step="0.01" required placeholder="e.g. 59.99" value="{{ form.get('monthly_charges', '') }}">
-              </div>
-              <div class="field">
-                <label for="discount_percent">Discount (%)</label>
-                <input type="number" id="discount_percent" name="discount_percent" min="0" max="100" step="0.01" required placeholder="e.g. 0" value="{{ form.get('discount_percent', '') }}">
-              </div>
-              <div class="field">
-                <label for="cross_sell_products">Extra Products Used</label>
-                <input type="number" id="cross_sell_products" name="cross_sell_products" min="0" required placeholder="e.g. 1" value="{{ form.get('cross_sell_products', '') }}">
-              </div>
-            </div>
-          </div>
-
-          <div class="section">
-            <div class="sec-label">02 · Payment &amp; Support</div>
-            <div class="grid-4">
-              <div class="field">
-                <label for="payment_method">Payment Method</label>
-                <select id="payment_method" name="payment_method" required>
-                  <option value="">Choose</option>
-                  {% for opt in ['Bank Transfer', 'Credit Card', 'Debit Card', 'Digital Wallet', 'Cash'] %}
-                    <option value="{{ opt }}" {% if form.get('payment_method') == opt %}selected{% endif %}>{{ opt }}</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div class="field">
-                <label for="auto_payment">Auto-Pay On?</label>
-                <select id="auto_payment" name="auto_payment" required>
-                  <option value="">Choose</option>
-                  {% for opt in ['Yes', 'No'] %}
-                    <option value="{{ opt }}" {% if form.get('auto_payment') == opt %}selected{% endif %}>{{ opt }}</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div class="field">
-                <label for="online_security">Online Security?</label>
-                <select id="online_security" name="online_security" required>
-                  <option value="">Choose</option>
-                  {% for opt in ['Yes', 'No'] %}
-                    <option value="{{ opt }}" {% if form.get('online_security') == opt %}selected{% endif %}>{{ opt }}</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div class="field">
-                <label for="tech_support">Tech Support?</label>
-                <select id="tech_support" name="tech_support" required>
-                  <option value="">Choose</option>
-                  {% for opt in ['Yes', 'No'] %}
-                    <option value="{{ opt }}" {% if form.get('tech_support') == opt %}selected{% endif %}>{{ opt }}</option>
-                  {% endfor %}
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div class="section">
-            <div class="sec-label">03 · Recent Experience</div>
-            <div class="grid-5">
-              <div class="field">
-                <label for="customer_satisfaction">Rating (1–5)</label>
-                <input type="number" id="customer_satisfaction" name="customer_satisfaction" min="1" max="5" step="0.1" required placeholder="e.g. 3.5" value="{{ form.get('customer_satisfaction', '') }}">
-              </div>
-              <div class="field">
-                <label for="complaints_last_year">Complaints (1Y)</label>
-                <input type="number" id="complaints_last_year" name="complaints_last_year" min="0" required placeholder="e.g. 0" value="{{ form.get('complaints_last_year', '') }}">
-              </div>
-              <div class="field">
-                <label for="support_tickets_last_6_months">Tickets (6M)</label>
-                <input type="number" id="support_tickets_last_6_months" name="support_tickets_last_6_months" min="0" required placeholder="e.g. 1" value="{{ form.get('support_tickets_last_6_months', '') }}">
-              </div>
-              <div class="field">
-                <label for="late_payments_last_year">Late Pays (1Y)</label>
-                <input type="number" id="late_payments_last_year" name="late_payments_last_year" min="0" required placeholder="e.g. 0" value="{{ form.get('late_payments_last_year', '') }}">
-              </div>
-              <div class="field">
-                <label for="last_interaction_days">Days Quiet</label>
-                <input type="number" id="last_interaction_days" name="last_interaction_days" min="0" required placeholder="e.g. 10" value="{{ form.get('last_interaction_days', '') }}">
-              </div>
-            </div>
-          </div>
-
-          <div class="actions">
-            <button type="submit" class="btn-primary">Check Customer Retention Risk</button>
-            <button type="button" class="btn-reset" onclick="document.getElementById('churn-form').reset()">Clear</button>
-          </div>
-        </form>
+    {% if error %}
+      <section class="banner banner-error">
+        <strong>Please check your input:</strong> {{ error }}
       </section>
-
-      <aside class="panel monitor">
-        <div class="monitor-head">
-          <h2>Retention Check Result</h2>
-          {% if result %}
-            <span class="badge badge-{{ result.risk_level }}">{{ result.risk_level }} Risk</span>
-          {% else %}
-            <span class="badge badge-idle">Waiting</span>
-          {% endif %}
+    {% elif result %}
+      <section class="banner {{ 'banner-high' if result.is_churn else ('banner-mid' if result.risk_level == 'Medium' else 'banner-low') }}" id="result-section">
+        <div class="banner-score">
+          <div class="score-num">{{ result.probability }}<span>%</span></div>
+          <div class="score-caption">Leave Risk</div>
         </div>
 
-        {% if error %}
-          <div class="error-box">{{ error }}</div>
-        {% elif result %}
-          {% set stroke = '#ef4444' if result.risk_level == 'High' else ('#f59e0b' if result.risk_level == 'Medium' else '#10b981') %}
-          {% set dash = (result.probability / 100.0) * 282.74 %}
-          <div class="gauge-wrap">
-            <svg width="160" height="96" viewBox="0 0 200 120" aria-hidden="true">
-              <path d="M 10 105 A 90 90 0 0 1 190 105" fill="none" stroke="#1f312e" stroke-width="14" stroke-linecap="round"/>
-              <path d="M 10 105 A 90 90 0 0 1 190 105" fill="none" stroke="{{ stroke }}" stroke-width="14" stroke-linecap="round"
-                    stroke-dasharray="{{ '%.2f'|format(dash) }} 282.74"/>
-            </svg>
-            <div class="gauge-value" style="color: {{ stroke }};">{{ result.probability }}%</div>
-            <div class="verdict {{ 'verdict-churn' if result.is_churn else 'verdict-stay' }}">
+        <div class="banner-body">
+          <div class="banner-top-row">
+            <div class="banner-verdict">
               {{ 'Customer Likely to Leave' if result.is_churn else 'Customer Likely to Stay' }}
             </div>
+            <span class="risk-tag tag-{{ result.risk_level }}">{{ result.risk_level }} Risk</span>
           </div>
 
-          <table class="data-table">
-            <tr><td>Plan Duration</td><td>{{ result.contract_type }}</td></tr>
-            <tr><td>Months Active</td><td>{{ result.tenure }} mo</td></tr>
-            <tr><td>Satisfaction Rating</td><td>{{ result.satisfaction }} / 5</td></tr>
-            <tr><td>Alert Limit</td><td>{{ result.threshold }}%</td></tr>
-          </table>
+          <div class="seg-track" aria-hidden="true">
+            <div class="seg seg-safe"></div>
+            <div class="seg seg-watch"></div>
+            <div class="seg seg-danger"></div>
+            <div class="seg-pin" style="left: {{ result.probability }}%;"></div>
+          </div>
 
-          <div class="alert-note">
+          <p class="banner-summary">
             {% if result.is_churn %}
-              <strong>Summary:</strong> This customer shows a strong chance of leaving ({{ result.probability }}%){% if result.risk_factors %}, mainly linked to {{ result.risk_factors | join(', ') }}{% endif %}. Consider reaching out early with support or a retention offer.
+              Strong risk of leaving{% if result.risk_factors %}, linked to <strong>{{ result.risk_factors | join(', ') }}</strong>{% endif %}. Reach out early with helpful support or a retention offer.
             {% elif result.risk_level == 'Medium' %}
-              <strong>Summary:</strong> Moderate risk detected ({{ result.probability }}%). {% if result.risk_factors %}Watch out for {{ result.risk_factors | join(', ') }}.{% endif %} A friendly check-in call can help keep this customer happy.
+              Moderate risk — keep an eye on {% if result.risk_factors %}<strong>{{ result.risk_factors | join(', ') }}</strong>{% else %}recent activity{% endif %}. A quick check-in call can help.
             {% else %}
-              <strong>Summary:</strong> This customer looks satisfied and likely to stay ({{ result.probability }}% leave risk). Continue regular service and keep them engaged.
+              This customer looks happy and likely to stay. Continue great service and regular engagement.
             {% endif %}
-          </div>
-        {% else %}
-          <div class="idle-state">
-            <div class="idle-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
-              </svg>
+          </p>
+        </div>
+
+        <div class="banner-meta">
+          <div class="meta-row"><span>Plan</span><strong>{{ result.contract_type }}</strong></div>
+          <div class="meta-row"><span>Active</span><strong>{{ result.tenure }} mo</strong></div>
+          <div class="meta-row"><span>Rating</span><strong>{{ result.satisfaction }} / 5</strong></div>
+          <div class="meta-row"><span>Alert Limit</span><strong>{{ result.threshold }}%</strong></div>
+        </div>
+      </section>
+    {% endif %}
+
+    <form id="churn-form" action="/predict" method="POST">
+      <div class="bento-grid">
+        <section class="card">
+          <div class="card-head">
+            <span class="dot dot-violet"></span>
+            <div>
+              <h2>Plan &amp; Account</h2>
+              <p>Subscription tier, duration &amp; billing</p>
             </div>
-            <p class="idle-title">Ready to check a customer</p>
-            <p class="idle-sub">Fill in the customer's details on the left or try an example to see whether they are likely to stay or leave.</p>
           </div>
-          <table class="data-table" style="margin-top:12px;">
-            <tr><td>What We Check</td><td>Plan, billing &amp; experience</td></tr>
-            <tr><td>Inputs Required</td><td>15 key customer details</td></tr>
-            <tr><td>Response Speed</td><td>Instant</td></tr>
-          </table>
-        {% endif %}
-      </aside>
-    </div>
+
+          <div class="field">
+            <label for="customer_segment">Customer Tier</label>
+            <select id="customer_segment" name="customer_segment" required>
+              <option value="">Choose tier</option>
+              {% for opt in ['Basic', 'Standard', 'Premium', 'Enterprise'] %}
+                <option value="{{ opt }}" {% if form.get('customer_segment') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="contract_type">Plan Duration</label>
+            <select id="contract_type" name="contract_type" required>
+              <option value="">Choose plan</option>
+              {% for opt in ['Month-to-Month', 'One Year', 'Two Year'] %}
+                <option value="{{ opt }}" {% if form.get('contract_type') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="tenure_months">Months Active</label>
+              <input type="number" id="tenure_months" name="tenure_months" min="0" max="120" required placeholder="e.g. 12" value="{{ form.get('tenure_months', '') }}">
+            </div>
+            <div class="field">
+              <label for="monthly_charges">Monthly Bill ($)</label>
+              <input type="number" id="monthly_charges" name="monthly_charges" min="0" step="0.01" required placeholder="59.99" value="{{ form.get('monthly_charges', '') }}">
+            </div>
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="discount_percent">Discount (%)</label>
+              <input type="number" id="discount_percent" name="discount_percent" min="0" max="100" step="0.01" required placeholder="0" value="{{ form.get('discount_percent', '') }}">
+            </div>
+            <div class="field">
+              <label for="cross_sell_products">Extra Products</label>
+              <input type="number" id="cross_sell_products" name="cross_sell_products" min="0" required placeholder="1" value="{{ form.get('cross_sell_products', '') }}">
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span class="dot dot-teal"></span>
+            <div>
+              <h2>Payment &amp; Support</h2>
+              <p>How they pay &amp; protection add-ons</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="payment_method">Payment Method</label>
+            <select id="payment_method" name="payment_method" required>
+              <option value="">Choose method</option>
+              {% for opt in ['Bank Transfer', 'Credit Card', 'Debit Card', 'Digital Wallet', 'Cash'] %}
+                <option value="{{ opt }}" {% if form.get('payment_method') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="auto_payment">Auto-Pay Turned On?</label>
+            <select id="auto_payment" name="auto_payment" required>
+              <option value="">Choose</option>
+              {% for opt in ['Yes', 'No'] %}
+                <option value="{{ opt }}" {% if form.get('auto_payment') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="online_security">Online Security Add-on?</label>
+            <select id="online_security" name="online_security" required>
+              <option value="">Choose</option>
+              {% for opt in ['Yes', 'No'] %}
+                <option value="{{ opt }}" {% if form.get('online_security') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="tech_support">Tech Support Plan?</label>
+            <select id="tech_support" name="tech_support" required>
+              <option value="">Choose</option>
+              {% for opt in ['Yes', 'No'] %}
+                <option value="{{ opt }}" {% if form.get('tech_support') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span class="dot dot-amber"></span>
+            <div>
+              <h2>Recent Experience</h2>
+              <p>Customer happiness &amp; support history</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="customer_satisfaction">Satisfaction Rating (1 to 5)</label>
+            <input type="number" id="customer_satisfaction" name="customer_satisfaction" min="1" max="5" step="0.1" required placeholder="e.g. 3.5" value="{{ form.get('customer_satisfaction', '') }}">
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="complaints_last_year">Complaints (1Y)</label>
+              <input type="number" id="complaints_last_year" name="complaints_last_year" min="0" required placeholder="0" value="{{ form.get('complaints_last_year', '') }}">
+            </div>
+            <div class="field">
+              <label for="support_tickets_last_6_months">Tickets (6M)</label>
+              <input type="number" id="support_tickets_last_6_months" name="support_tickets_last_6_months" min="0" required placeholder="1" value="{{ form.get('support_tickets_last_6_months', '') }}">
+            </div>
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="late_payments_last_year">Late Pays (1Y)</label>
+              <input type="number" id="late_payments_last_year" name="late_payments_last_year" min="0" required placeholder="0" value="{{ form.get('late_payments_last_year', '') }}">
+            </div>
+            <div class="field">
+              <label for="last_interaction_days">Days Since Contact</label>
+              <input type="number" id="last_interaction_days" name="last_interaction_days" min="0" required placeholder="10" value="{{ form.get('last_interaction_days', '') }}">
+            </div>
+          </div>
+          <div class="card-note">Tip: Lower satisfaction or repeated complaints usually signal higher risk of leaving.</div>
+        </section>
+      </div>
+
+      <div class="action-bar">
+        <button type="submit" class="btn-primary">Check Customer Retention Risk</button>
+        <button type="button" class="btn-clear" onclick="document.getElementById('churn-form').reset()">Clear All</button>
+      </div>
+    </form>
   </main>
 
   <footer class="site-footer">
