@@ -1,67 +1,102 @@
 {
   "selected_model": "Gradient Boosting",
-  "threshold": 0.3214,
-  "test_accuracy": 0.8039,
-  "test_precision_churn": 0.627,
-  "test_recall_churn": 0.7566,
-  "test_f1_churn": 0.6857,
-  "test_roc_auc": 0.8742,
-  "test_pr_auc": 0.7435,
+  "threshold": 0.3334,
+  "selected_input_features": [
+    "customer_segment",
+    "tenure_months",
+    "contract_type",
+    "monthly_charges",
+    "payment_method",
+    "auto_payment",
+    "online_security",
+    "tech_support",
+    "support_tickets_last_6_months",
+    "late_payments_last_year",
+    "customer_satisfaction",
+    "discount_percent",
+    "complaints_last_year",
+    "last_interaction_days",
+    "cross_sell_products"
+  ],
+  "categorical_columns": [
+    "customer_segment",
+    "contract_type",
+    "payment_method",
+    "auto_payment",
+    "online_security",
+    "tech_support"
+  ],
+  "encoded_feature_count": 21,
+  "dataset_rows": 35000,
+  "train_rows": 21000,
+  "val_rows": 7000,
+  "test_rows": 7000,
+  "test_accuracy": 0.8073,
+  "test_precision_churn": 0.6363,
+  "test_recall_churn": 0.7439,
+  "test_f1_churn": 0.6859,
+  "test_roc_auc": 0.8736,
+  "test_pr_auc": 0.7428,
   "confusion_matrix": [
     [
-      4129,
-      891
+      4178,
+      842
     ],
     [
-      482,
-      1498
+      507,
+      1473
     ]
   ],
   "validation_comparison": [
     {
-      "Model": "Logistic Regression (Baseline)",
-      "Val Threshold": 0.32,
-      "Val Accuracy": 0.8014,
-      "Val Precision (Churn)": 0.6219,
-      "Val Recall (Churn)": 0.7601,
-      "Val F1 (Churn)": 0.6841,
-      "Val ROC-AUC": 0.8733
+      "Model": "Logistic Regression (Default)",
+      "Val Threshold": 0.2977,
+      "Val Accuracy": 0.7949,
+      "Val Precision (Churn)": 0.607,
+      "Val Recall (Churn)": 0.7782,
+      "Val F1 (Churn)": 0.682,
+      "Val ROC-AUC": 0.8744,
+      "Val PR-AUC": 0.7552
     },
     {
       "Model": "Logistic Regression (Balanced)",
-      "Val Threshold": 0.541,
-      "Val Accuracy": 0.8009,
-      "Val Precision (Churn)": 0.6204,
-      "Val Recall (Churn)": 0.7626,
-      "Val F1 (Churn)": 0.6842,
-      "Val ROC-AUC": 0.873
+      "Val Threshold": 0.5718,
+      "Val Accuracy": 0.8056,
+      "Val Precision (Churn)": 0.6342,
+      "Val Recall (Churn)": 0.7377,
+      "Val F1 (Churn)": 0.6821,
+      "Val ROC-AUC": 0.8743,
+      "Val PR-AUC": 0.7545
     },
     {
       "Model": "Decision Tree (max_depth=6)",
-      "Val Threshold": 0.39,
-      "Val Accuracy": 0.7871,
-      "Val Precision (Churn)": 0.61,
-      "Val Recall (Churn)": 0.6862,
-      "Val F1 (Churn)": 0.6459,
-      "Val ROC-AUC": 0.8328
+      "Val Threshold": 0.3659,
+      "Val Accuracy": 0.7887,
+      "Val Precision (Churn)": 0.6109,
+      "Val Recall (Churn)": 0.6958,
+      "Val F1 (Churn)": 0.6506,
+      "Val ROC-AUC": 0.8386,
+      "Val PR-AUC": 0.6609
     },
     {
       "Model": "Random Forest",
-      "Val Threshold": 0.361,
-      "Val Accuracy": 0.8121,
-      "Val Precision (Churn)": 0.6581,
-      "Val Recall (Churn)": 0.6989,
-      "Val F1 (Churn)": 0.6779,
-      "Val ROC-AUC": 0.8684
+      "Val Threshold": 0.3356,
+      "Val Accuracy": 0.8064,
+      "Val Precision (Churn)": 0.6346,
+      "Val Recall (Churn)": 0.7433,
+      "Val F1 (Churn)": 0.6847,
+      "Val ROC-AUC": 0.8715,
+      "Val PR-AUC": 0.7535
     },
     {
       "Model": "Gradient Boosting",
-      "Val Threshold": 0.321,
-      "Val Accuracy": 0.8059,
-      "Val Precision (Churn)": 0.6317,
-      "Val Recall (Churn)": 0.7525,
-      "Val F1 (Churn)": 0.6868,
-      "Val ROC-AUC": 0.8756
+      "Val Threshold": 0.3334,
+      "Val Accuracy": 0.8116,
+      "Val Precision (Churn)": 0.6449,
+      "Val Recall (Churn)": 0.7423,
+      "Val F1 (Churn)": 0.6902,
+      "Val ROC-AUC": 0.8774,
+      "Val PR-AUC": 0.7633
     }
   ]
 }

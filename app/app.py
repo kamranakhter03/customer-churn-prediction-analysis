@@ -23,8 +23,8 @@ if META_PATH.exists():
         MODEL_META = json.load(f)
     THRESHOLD = float(MODEL_META.get("threshold", 0.5))
 else:
-    MODEL_META = {"selected_model": "Logistic Regression", "threshold": 0.5}
-    THRESHOLD = 0.5
+    MODEL_META = {"selected_model": "Gradient Boosting", "threshold": 0.3334}
+    THRESHOLD = 0.3334
 
 CATEGORICAL_COLUMNS = [
     "customer_segment",
@@ -33,22 +33,17 @@ CATEGORICAL_COLUMNS = [
     "auto_payment",
     "online_security",
     "tech_support",
-    "discount_received",
 ]
 
 NUMERIC_FIELDS = [
-    "age",
     "tenure_months",
     "monthly_charges",
-    "avg_monthly_usage_gb",
-    "num_logins_last_month",
     "support_tickets_last_6_months",
     "late_payments_last_year",
     "customer_satisfaction",
     "discount_percent",
     "complaints_last_year",
     "last_interaction_days",
-    "marketing_emails_opened",
     "cross_sell_products",
 ]
 
@@ -58,16 +53,16 @@ def prepare_and_predict(data):
     for col in NUMERIC_FIELDS:
         raw = data.get(col)
         if raw is None or str(raw).strip() == "":
-            raise ValueError(f"Missing numeric value for '{col}'.")
+            raise ValueError(f"Please fill in '{col.replace('_', ' ')}'.")
         val = float(raw)
         if val < 0:
-            raise ValueError(f"'{col}' cannot be negative.")
+            raise ValueError(f"'{col.replace('_', ' ')}' cannot be negative.")
         input_data[col] = val
 
     for col in CATEGORICAL_COLUMNS:
         raw = str(data.get(col, "")).strip()
         if not raw:
-            raise ValueError(f"Please select a value for '{col}'.")
+            raise ValueError(f"Please choose a value for '{col.replace('_', ' ')}'.")
         input_data[col] = raw
 
     input_df = pd.DataFrame([input_data])
@@ -92,31 +87,53 @@ def prepare_and_predict(data):
     is_churn = int(churn_prob >= THRESHOLD)
     prob_pct = round(churn_prob * 100, 2)
 
-    if is_churn or prob_pct >= 65:
+    if is_churn or prob_pct >= 60:
         risk_level = "High"
-    elif prob_pct >= 35:
+    elif prob_pct >= 20:
         risk_level = "Medium"
     else:
         risk_level = "Low"
 
+    # Dynamic plain-English drivers based on the actual values entered
+    risk_factors = []
+    if input_data["contract_type"] == "Month-to-Month":
+        risk_factors.append("a month-to-month plan")
+    if input_data["tech_support"] == "No":
+        risk_factors.append("no tech support")
+    if input_data["auto_payment"] == "No":
+        risk_factors.append("auto-pay turned off")
+    if input_data["customer_satisfaction"] <= 2.5:
+        risk_factors.append("low satisfaction rating")
+    if input_data["complaints_last_year"] >= 2:
+        risk_factors.append("multiple recent complaints")
+
     return {
-        "prediction": "Customer is likely to Churn" if is_churn else "Customer is likely to Stay",
+        "prediction": "Likely to Leave" if is_churn else "Likely to Stay",
         "is_churn": is_churn,
         "probability": prob_pct,
         "threshold": round(THRESHOLD * 100, 2),
         "risk_level": risk_level,
-        "model_name": MODEL_META.get("selected_model", "Logistic Regression"),
+        "contract_type": input_data["contract_type"],
+        "satisfaction": input_data["customer_satisfaction"],
+        "tenure": int(input_data["tenure_months"]),
+        "risk_factors": risk_factors[:3],
     }
 
 
 @app.route("/")
 def home():
-    return render_template("index.html", form={}, model_meta=MODEL_META)
+    return render_template("index.html", form={}, result=None, error=None)
 
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok", "model_loaded": True, "threshold": round(THRESHOLD, 4)})
+    return jsonify({
+        "status": "ok",
+        "model_loaded": True,
+        "model_name": MODEL_META.get("selected_model", "Gradient Boosting"),
+        "features": len(NUMERIC_FIELDS) + len(CATEGORICAL_COLUMNS),
+        "threshold": round(THRESHOLD, 4),
+    })
 
 
 @app.route("/predict", methods=["POST"])
@@ -130,23 +147,9 @@ def predict():
 
     try:
         res = prepare_and_predict(request.form)
-        return render_template(
-            "index.html",
-            form=request.form,
-            model_meta=MODEL_META,
-            prediction=res["prediction"],
-            probability=res["probability"],
-            risk_level=res["risk_level"],
-            threshold=res["threshold"],
-            result_class="churn" if res["is_churn"] else "no-churn",
-        )
+        return render_template("index.html", form=request.form, result=res, error=None)
     except Exception as exc:
-        return render_template(
-            "index.html",
-            form=request.form,
-            model_meta=MODEL_META,
-            error=str(exc),
-        )
+        return render_template("index.html", form=request.form, result=None, error=str(exc))
 
 
 if __name__ == "__main__":

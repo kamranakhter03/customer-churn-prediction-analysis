@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: churnpulse-ml
+    name: churn-predict-app
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
