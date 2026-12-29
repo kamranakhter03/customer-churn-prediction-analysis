@@ -2,7 +2,7 @@
 
 <p align="justify">An end-to-end <strong>Customer Churn Prediction</strong> web application combining <strong>Python, Scikit-learn, SQL/PostgreSQL, Power BI, Flask, HTML, and CSS</strong> to analyze why customers leave, build a leak-free classification model on <strong>35,000 customer records</strong>, and deliver instant retention risk checks through a clean, user-friendly interface.</p>
 
-> **Live Demo:** *Deployment URL will be added here once deployed on Render (`render.yaml`: `churn-predict-app`).*
+> **Live Demo:** [https://churn-predict-app.onrender.com](https://churn-predict-app.onrender.com)
 
 ---
 
