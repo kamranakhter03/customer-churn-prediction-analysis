@@ -215,7 +215,7 @@
 
       <div class="action-bar">
         <button type="submit" class="btn-primary">Check Customer Retention Risk</button>
-        <button type="button" class="btn-clear" onclick="document.getElementById('churn-form').reset()">Clear All</button>
+        <button type="button" class="btn-clear" onclick="clearAllFields()">Clear All</button>
       </div>
     </form>
   </main>
@@ -234,6 +234,17 @@
   </footer>
 
   <script>
+    function clearAllFields() {
+      const form = document.getElementById('churn-form');
+      if (form) {
+        form.querySelectorAll('input').forEach((el) => { el.value = ''; });
+        form.querySelectorAll('select').forEach((el) => { el.selectedIndex = 0; });
+      }
+      const banner = document.getElementById('result-section');
+      if (banner) banner.remove();
+      document.querySelectorAll('.banner-error').forEach((el) => el.remove());
+    }
+
     function fillDemo(kind) {
       const profiles = {
         risk: {
