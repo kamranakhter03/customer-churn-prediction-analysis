@@ -6,10 +6,16 @@
   <title>Customer Churn Prediction</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <div class="aurora" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -22,12 +28,12 @@
         </div>
         <div>
           <h1 class="brand-title">Customer Churn Prediction</h1>
-          <p class="brand-sub">Understand customer retention risk in seconds</p>
+          <p class="brand-sub">Predict retention risk &amp; keep your best customers</p>
         </div>
       </div>
 
       <div class="sample-group">
-        <span class="sample-hint">Quick Examples:</span>
+        <span class="sample-hint">Quick Demo</span>
         <button type="button" class="pill-btn risk-btn" onclick="fillDemo('risk')">At-Risk Customer</button>
         <button type="button" class="pill-btn loyal-btn" onclick="fillDemo('loyal')">Loyal Customer</button>
       </div>
@@ -40,10 +46,18 @@
         <strong>Please check your input:</strong> {{ error }}
       </section>
     {% elif result %}
+      {% set ring_color = '#fb7185' if result.is_churn else ('#fbbf24' if result.risk_level == 'Medium' else '#2dd4bf') %}
+      {% set circ = 2 * 3.14159265 * 30 %}
+      {% set offset = circ * (1 - (result.probability / 100.0)) %}
       <section class="banner {{ 'banner-high' if result.is_churn else ('banner-mid' if result.risk_level == 'Medium' else 'banner-low') }}" id="result-section">
-        <div class="banner-score">
-          <div class="score-num">{{ result.probability }}<span>%</span></div>
-          <div class="score-caption">Leave Risk</div>
+        <div class="ring-wrap">
+          <svg width="78" height="78" viewBox="0 0 78 78" aria-hidden="true">
+            <circle cx="39" cy="39" r="30" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6.5"/>
+            <circle class="ring-prog" cx="39" cy="39" r="30" fill="none" stroke="{{ ring_color }}" stroke-width="6.5"
+                    stroke-linecap="round" stroke-dasharray="{{ '%.2f'|format(circ) }}" stroke-dashoffset="{{ '%.2f'|format(offset) }}"
+                    transform="rotate(-90 39 39)"/>
+          </svg>
+          <div class="ring-text" style="color: {{ ring_color }};" data-target="{{ result.probability }}">{{ result.probability }}%</div>
         </div>
 
         <div class="banner-body">
@@ -53,36 +67,37 @@
             </div>
             <span class="risk-tag tag-{{ result.risk_level }}">{{ result.risk_level }} Risk</span>
           </div>
-
-          <div class="meter-bar" aria-hidden="true">
-            <div class="meter-fill" style="width: {{ result.probability }}%;"></div>
-          </div>
-
           <p class="banner-summary">
             {% if result.is_churn %}
-              Strong risk of leaving{% if result.risk_factors %}, linked to <strong>{{ result.risk_factors | join(', ') }}</strong>{% endif %}. Reach out early with helpful support or a retention offer.
+              High chance of leaving{% if result.risk_factors %}, mainly due to {% endif %}{% if not result.risk_factors %}.{% endif %}
+              {% for f in result.risk_factors %}<span class="factor-pill">{{ f }}</span>{% endfor %}
+              {% if result.risk_factors %} — reach out early with helpful support or a retention offer.{% endif %}
             {% elif result.risk_level == 'Medium' %}
-              Moderate risk — keep an eye on {% if result.risk_factors %}<strong>{{ result.risk_factors | join(', ') }}</strong>{% else %}recent activity{% endif %}. A quick check-in call can help.
+              Moderate risk detected. Keep an eye on recent activity and consider a friendly check-in call.
             {% else %}
-              This customer looks happy and likely to stay. Continue great service and regular engagement.
+              Strong retention signal — this customer looks satisfied and likely to stay. Keep up the great experience!
             {% endif %}
           </p>
         </div>
 
-        <div class="banner-meta">
-          <div class="meta-row"><span>Plan</span><strong>{{ result.contract_type }}</strong></div>
-          <div class="meta-row"><span>Active</span><strong>{{ result.tenure }} mo</strong></div>
-          <div class="meta-row"><span>Rating</span><strong>{{ result.satisfaction }} / 5</strong></div>
-          <div class="meta-row"><span>Alert Limit</span><strong>{{ result.threshold }}%</strong></div>
+        <div class="banner-stats">
+          <div class="stat-box"><span>Plan</span><strong>{{ result.contract_type }}</strong></div>
+          <div class="stat-box"><span>Active</span><strong>{{ result.tenure }} mo</strong></div>
+          <div class="stat-box"><span>Rating</span><strong>{{ result.satisfaction }} / 5</strong></div>
+          <div class="stat-box"><span>Alert Limit</span><strong>{{ result.threshold }}%</strong></div>
         </div>
       </section>
     {% endif %}
 
     <form id="churn-form" action="/predict" method="POST">
       <div class="bento-grid">
-        <section class="card">
+        <section class="card card-blue">
           <div class="card-head">
-            <span class="dot dot-violet"></span>
+            <div class="head-badge badge-blue" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>
+              </svg>
+            </div>
             <div>
               <h2>Plan &amp; Account</h2>
               <p>Subscription tier, duration &amp; billing</p>
@@ -129,12 +144,16 @@
           </div>
         </section>
 
-        <section class="card">
+        <section class="card card-cyan">
           <div class="card-head">
-            <span class="dot dot-teal"></span>
+            <div class="head-badge badge-cyan" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
+              </svg>
+            </div>
             <div>
               <h2>Payment &amp; Support</h2>
-              <p>How they pay &amp; protection add-ons</p>
+              <p>Payment setup &amp; protection add-ons</p>
             </div>
           </div>
 
@@ -176,12 +195,16 @@
           </div>
         </section>
 
-        <section class="card">
+        <section class="card card-emerald">
           <div class="card-head">
-            <span class="dot dot-amber"></span>
+            <div class="head-badge badge-emerald" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+              </svg>
+            </div>
             <div>
               <h2>Recent Experience</h2>
-              <p>Customer happiness &amp; support history</p>
+              <p>Happiness &amp; support interactions</p>
             </div>
           </div>
 
@@ -209,12 +232,17 @@
               <input type="number" id="last_interaction_days" name="last_interaction_days" min="0" required placeholder="10" value="{{ form.get('last_interaction_days', '') }}">
             </div>
           </div>
-          <div class="card-note">Tip: Lower satisfaction or repeated complaints usually signal higher risk of leaving.</div>
+          <div class="card-note">Lower satisfaction or frequent complaints strongly increase leave risk.</div>
         </section>
       </div>
 
       <div class="action-bar">
-        <button type="submit" class="btn-primary">Check Customer Retention Risk</button>
+        <button type="submit" class="btn-primary">
+          <span>Check Customer Retention Risk</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </button>
         <button type="button" class="btn-clear" onclick="clearAllFields()">Clear All</button>
       </div>
     </form>
